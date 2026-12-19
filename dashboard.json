@@ -1,0 +1,11 @@
+{
+ "title":"Capacity Lab · Acceptance",
+ "uid":"accept-v2",
+ "schemaVersion":39,
+ "time":{"from":"now-15m","to":"now"},
+ "refresh":"5s",
+ "panels":[
+ {"id":1,"title":"Acceptance handler p99 (s)","type":"timeseries","datasource":{"type":"prometheus","uid":"prom"},"targets":[{"refId":"A","expr":"histogram_quantile(0.99, sum by (le) (rate(accept_seconds_bucket[1m])))"}],"gridPos":{"x":0,"y":0,"w":12,"h":9}},
+ {"id":2,"title":"Cache outcomes / second","type":"timeseries","datasource":{"type":"prometheus","uid":"prom"},"targets":[{"refId":"B","expr":"sum by (result) (rate(cache_events_total[1m]))","legendFormat":"{{result}}"}],"gridPos":{"x":12,"y":0,"w":12,"h":9}}
+ ]
+}

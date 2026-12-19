@@ -1,0 +1,52 @@
+{{- $pass := randAlphaNum 32 }}
+{{- $old := lookup "v1" "Secret" .Release.Namespace "lab-password" }}
+apiVersion: v1
+kind: Secret
+metadata: {name: lab-password}
+{{- if $old }}
+data: {{ $old.data | toJson }}
+{{- else }}
+stringData:
+  password: {{ $pass | quote }}
+  grafana: {{ randAlphaNum 32 | quote }}
+  dsn: "postgresql://postgres:{{ $pass }}@db/postgres"
+{{- end }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata: {name: init-db}
+data:
+  init.sql: |
+    CREATE TABLE transfers(id uuid PRIMARY KEY, cents int NOT NULL, published boolean DEFAULT false, processed boolean DEFAULT false, created timestamptz DEFAULT now());
+    CREATE INDEX pending ON transfers(created) WHERE NOT published;
+---
+apiVersion: v1
+kind: ConfigMap
+metadata: {name: scrape}
+data:
+  prometheus.yml: |
+    global: {scrape_interval: 5s}
+    scrape_configs:
+      - job_name: transfers
+        dns_sd_configs:
+          - names: [api-headless]
+            type: A
+            port: 8080
+            refresh_interval: 5s
+---
+apiVersion: v1
+kind: Service
+metadata: {name: api-headless}
+spec:
+  clusterIP: None
+  selector: {app: api}
+  ports: [{port: 8080}]
+---
+apiVersion: v1
+kind: ConfigMap
+metadata: {name: dashboards}
+data:
+  source.yaml: |
+    apiVersion: 1
+    datasources:
+      - {name: Prometheus, uid: prom, type: prometheus, access: proxy, url: 'http://prometheus:9090', isDefault: true}

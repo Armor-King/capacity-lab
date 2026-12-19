@@ -1,0 +1,3 @@
+apiVersion: v2
+name: capacity
+version: 0.2.0

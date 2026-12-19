@@ -3,3 +3,10 @@ __pycache__/
 .venv/
 .pytest_cache/
 .DS_Store
+pipeline-output/
+*.egg-info/
+build/
+dist/
+.coverage
+.ruff_cache/
+.mypy_cache/

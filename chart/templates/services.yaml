@@ -1,0 +1,72 @@
+{{- range $name,$svc := .Values.services }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $name }}
+spec:
+  selector: {app: {{ $name }}}
+  ports:
+    - port: {{ $svc.port }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $name }}
+spec:
+  strategy: {type: {{ if eq $name "api" }}RollingUpdate{{ else }}Recreate{{ end }}}
+  selector:
+    matchLabels: {app: {{ $name }}}
+  template:
+    metadata:
+      labels: {app: {{ $name }}}
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      containers:
+        - name: {{ $name }}
+          image: {{ $svc.image }}
+          imagePullPolicy: IfNotPresent
+          {{- if $svc.args }}
+          args: {{ $svc.args | toJson }}
+          {{- end }}
+          {{- if $svc.app }}
+          env:
+            - {name: ROLE, value: {{ $name }}}
+            - {name: OTEL_SERVICE_NAME, value: {{ $name }}}
+            - name: DSN
+              valueFrom: {secretKeyRef: {name: lab-password, key: dsn}}
+          resources:
+            requests: {cpu: 250m, memory: 80Mi}
+            limits: {cpu: "1", memory: 240Mi}
+          readinessProbe:
+            httpGet: {path: /health, port: 8080}
+            periodSeconds: 2
+          livenessProbe:
+            httpGet: {path: /health, port: 8080}
+            initialDelaySeconds: 20
+            periodSeconds: 5
+          {{- else if eq $name "db" }}
+          env:
+            - name: POSTGRES_PASSWORD
+              valueFrom: {secretKeyRef: {name: lab-password, key: password}}
+          volumeMounts:
+            - {name: config, mountPath: /docker-entrypoint-initdb.d}
+      volumes:
+        - {name: config, configMap: {name: init-db}}
+          {{- else if eq $name "prometheus" }}
+          args: ["--config.file=/etc/prometheus/prometheus.yml","--storage.tsdb.retention.time=4h"]
+          volumeMounts:
+            - {name: config, mountPath: /etc/prometheus}
+      volumes:
+        - {name: config, configMap: {name: scrape}}
+          {{- else if eq $name "grafana" }}
+          env:
+            - name: GF_SECURITY_ADMIN_PASSWORD
+              valueFrom: {secretKeyRef: {name: lab-password, key: grafana}}
+          volumeMounts:
+            - {name: config, mountPath: /etc/grafana/provisioning/datasources}
+      volumes:
+        - {name: config, configMap: {name: dashboards}}
+          {{- end }}
+{{- end }}

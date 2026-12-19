@@ -1,11 +1,12 @@
 """Loopback transaction simulator. Queue size zero disables admission limits."""
-import asyncio
+
 import argparse
+import asyncio
 from contextlib import asynccontextmanager
 
 
 class Service:
-    def __init__(self, workers=4, limit=16, delay=.02):
+    def __init__(self, workers=4, limit=16, delay=0.02):
         if workers < 1 or limit < 0 or not 0 < delay <= 1:
             raise ValueError("Invalid worker count, queue limit or delay")
         self.workers = workers
@@ -35,9 +36,16 @@ class Service:
                     status = "200 OK"
                 except asyncio.QueueFull:
                     status = "503 Service Unavailable"
-            writer.write(f"HTTP/1.1 {status}\r\nContent-Length: 0\r\nConnection: close\r\n\r\n".encode())
+            writer.write(
+                f"HTTP/1.1 {status}\r\nContent-Length: 0\r\nConnection: close\r\n\r\n".encode()
+            )
             await writer.drain()
-        except (TimeoutError, ConnectionError, asyncio.IncompleteReadError, asyncio.LimitOverrunError):
+        except (
+            TimeoutError,
+            ConnectionError,
+            asyncio.IncompleteReadError,
+            asyncio.LimitOverrunError,
+        ):
             pass
         finally:
             writer.close()
@@ -61,7 +69,7 @@ async def main():
     parser.add_argument("--limit", type=int, default=16)
     parser.add_argument("--host", default="127.0.0.1")
     args = parser.parse_args()
-    async with Service(args.workers,args.limit).serve(8080,args.host):
+    async with Service(args.workers, args.limit).serve(8080, args.host):
         print("Listening on http://127.0.0.1:8080/transaction")
         await asyncio.Event().wait()
 

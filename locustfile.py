@@ -1,5 +1,6 @@
 """Optional closed-loop exploratory client."""
-from locust import HttpUser, task, constant
+
+from locust import HttpUser, constant, task
 
 
 class TransactionUser(HttpUser):

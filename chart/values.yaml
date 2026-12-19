@@ -1,0 +1,14 @@
+services:
+  db: {image: 'postgres:16-alpine', port: 5432}
+  cache: {image: 'redis:7-alpine', port: 6379}
+  broker:
+    image: redpandadata/redpanda:v24.3.10
+    port: 9092
+    args: [redpanda, start, --mode, dev-container, --smp, '1', --memory, 512M, --reserve-memory, 0M, --kafka-addr, '0.0.0.0:9092', --advertise-kafka-addr, 'broker:9092']
+  api: {image: 'orlab:v2', port: 8080, app: true}
+  worker: {image: 'orlab:v2', port: 8080, app: true}
+  risk: {image: 'orlab:v2', port: 8080, app: true}
+  client: {image: 'orlab:v2', port: 8080, args: [sleep, infinity]}
+  jaeger: {image: 'jaegertracing/all-in-one:1.66.0', port: 4318}
+  prometheus: {image: 'prom/prometheus:v3.2.1', port: 9090}
+  grafana: {image: 'grafana/grafana:11.6.0', port: 3000}
