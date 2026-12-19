@@ -1,5 +1,7 @@
 # Capacity Lab
 
+[![Tests](https://github.com/Armor-King/capacity-lab/actions/workflows/tests.yml/badge.svg)](https://github.com/Armor-King/capacity-lab/actions/workflows/tests.yml) · [MIT](LICENSE) · [Changes](CHANGELOG.md)
+
 **What does a successful HTTP response actually guarantee?** This lab measures the time to accept a synthetic transfer and separately checks that the asynchronous worker processed it. It runs on a local Kubernetes cluster with PostgreSQL, Redis, a Kafka-compatible broker and an instrumented FastAPI service.
 
 [Experiment results](evidence/README.md) · [Reproduce the runs](docs/operations.md) · [Design decision](docs/design.md) · [Original queue simulator](SIMULATOR.md)

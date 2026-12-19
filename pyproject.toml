@@ -1,7 +1,10 @@
 [build-system]
-requires=["setuptools>=70"]
+requires=["setuptools>=77"]
 build-backend="setuptools.build_meta"
 [project]
+license = "MIT"
+authors = [{name = "Or Amoyal"}]
+readme = "README.md"
 name="or-capacity-lab"
 version="0.2.0"
 requires-python=">=3.12"
@@ -10,3 +13,6 @@ dynamic=["dependencies"]
 dependencies={file=["lab/requirements.txt"]}
 [tool.setuptools]
 packages=["lab"]
+
+[project.urls]
+Repository = "https://github.com/Armor-King/capacity-lab"
