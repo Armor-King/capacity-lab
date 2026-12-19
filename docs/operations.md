@@ -58,3 +58,7 @@ Forward the following endpoints one at a time with `kubectl --context colima-por
 Use Grafana's admin account with the generated grafana value in the lab-password Kubernetes Secret. Never put it into a report. The acceptance histogram measures the handler after admission. The external client measures end-to-end latency. A trace sampling ratio of 1% limits overhead. Stream processing is tracked by SQL state, outside the HTTP trace.
 
 If backlog grows, compare unsent and unprocessed rows. Inspect worker logs and broker availability before raising API concurrency. Restore the worker first and watch pending rows drain. If the database is lost, this ephemeral lab must restart with fresh evidence. Remove it after experiments with `helm --kube-context colima-portfolio uninstall lab -n or-lab`.
+
+## Continuous integration boundary
+
+On GitHub Actions, [verify.sh](../verify.sh) checks out immutable revisions of the other two repositories. The [isolated Docker job](../ci-stack.sh) runs a 12-second transfer test against the API, PostgreSQL, Redis and the risk service. ShardPlan executes the contract suite. Release Ledger applies the absolute acceptance budgets to the resulting XML and fresh trace. This narrow check leaves out the broker and consumer. Run the Helm experiment separately to measure settlement.
