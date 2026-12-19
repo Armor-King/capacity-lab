@@ -1,0 +1,43 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: capacity
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: capacity
+  template:
+    metadata:
+      labels:
+        app: capacity
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: api
+          image: capacity-lab:v1
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 8080
+          readinessProbe:
+            tcpSocket:
+              port: 8080
+            periodSeconds: 2
+          resources:
+            requests:
+              cpu: 100m
+              memory: 48Mi
+            limits:
+              cpu: "1"
+              memory: 128Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: capacity
+spec:
+  selector:
+    app: capacity
+  ports:
+    - port: 8080
+      targetPort: 8080
