@@ -25,6 +25,6 @@ done
 sed -n '/^    CREATE /p' chart/templates/settings.yaml | docker exec -i "$db" psql -U postgres -v ON_ERROR_STOP=1
 api=$(start api -p 127.0.0.1::8080 -e "DSN=postgresql://postgres:$password@db/postgres" orlab:v2)
 export LAB_URL="http://$(docker port "$api" 8080/tcp)"
-curl -fsS --retry 15 --retry-connrefused --retry-delay 1 "$LAB_URL/health"
+curl -fsS --retry 15 --retry-all-errors --max-time 3 --retry-delay 1 "$LAB_URL/health"
 docker run --rm --network "$net" orlab:v2 python load.py 15 12 > "$temp/trace.jsonl"
 bash pipeline.sh "$temp/trace.jsonl" "$temp/results"
